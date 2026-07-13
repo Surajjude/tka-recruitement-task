@@ -23,3 +23,6 @@ Thumbs.db
 
 # Misc
 *.zip
+
+# Sensitive config
+src/main/resources/application.properties
