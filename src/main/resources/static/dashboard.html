@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sawai Associates Insurance Management Dashboard">
+    <title>Dashboard | Sawai Associates</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- ═══ Sidebar ═══ -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1>Sawai Associates</h1>
+                <p>Insurance Mgmt</p>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Overview</div>
+                <a class="nav-item active" data-module="dashboard" onclick="switchModule('dashboard')">
+                    <span class="icon">📊</span> Dashboard
+                </a>
+
+                <div class="nav-section-title">Modules</div>
+                <a class="nav-item" data-module="customers" onclick="switchModule('customers')">
+                    <span class="icon">👥</span> Customers
+                </a>
+                <a class="nav-item" data-module="policies" onclick="switchModule('policies')">
+                    <span class="icon">📋</span> Policies
+                </a>
+                <a class="nav-item" data-module="leads" onclick="switchModule('leads')">
+                    <span class="icon">🎯</span> Leads
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div class="user-details">
+                        <div class="name" id="displayUsername">Admin</div>
+                        <div class="role" id="displayRole">ADMIN</div>
+                    </div>
+                    <button class="logout-btn" onclick="logout()" title="Logout">⏻</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ═══ Main Content ═══ -->
+        <main class="main-content">
+
+            <!-- ═══ Dashboard Module ═══ -->
+            <section class="module-section active" id="module-dashboard">
+                <div class="page-header">
+                    <div>
+                        <h2>Dashboard</h2>
+                        <p class="description">Overview of your insurance management system</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-value" id="stat-customers">0</div>
+                        <div class="stat-label">Total Customers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📋</div>
+                        <div class="stat-value" id="stat-policies">0</div>
+                        <div class="stat-label">Active Policies</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-value" id="stat-leads">0</div>
+                        <div class="stat-label">Open Leads</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🔐</div>
+                        <div class="stat-value" id="stat-role">—</div>
+                        <div class="stat-label">Your Role</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ Customers Module ═══ -->
+            <section class="module-section" id="module-customers">
+                <div class="page-header">
+                    <div>
+                        <h2>Customers</h2>
+                        <p class="description">Manage customer accounts and profiles</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openCustomerModal()">+ Add Customer</button>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>Customer Records</h3>
+                        <div class="search-box">
+                            <input type="text" id="customerSearch" placeholder="Search customers..." oninput="filterCustomers()">
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>DOB</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTableBody">
+                                <tr><td colspan="7" class="empty-state"><div class="icon">👥</div><h3>Loading...</h3></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ Policies Module ═══ -->
+            <section class="module-section" id="module-policies">
+                <div class="page-header">
+                    <div>
+                        <h2>Insurance Policies</h2>
+                        <p class="description">Manage insurance policy records</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openPolicyModal()">+ Add Policy</button>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>Policy Records</h3>
+                        <div class="search-box">
+                            <input type="text" id="policySearch" placeholder="Search policies..." oninput="filterPolicies()">
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Policy #</th>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>Premium (₹)</th>
+                                    <th>Term</th>
+                                    <th>Start Date</th>
+                                    <th>Customer</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="policiesTableBody">
+                                <tr><td colspan="8" class="empty-state"><div class="icon">📋</div><h3>Loading...</h3></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══ Leads Module ═══ -->
+            <section class="module-section" id="module-leads">
+                <div class="page-header">
+                    <div>
+                        <h2>Lead Pipeline</h2>
+                        <p class="description">Manage sales prospects and lead conversions</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openLeadModal()">+ Add Lead</button>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>Lead Records</h3>
+                        <div class="search-box">
+                            <input type="text" id="leadSearch" placeholder="Search leads..." oninput="filterLeads()">
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Prospect Name</th>
+                                    <th>Contact</th>
+                                    <th>Referral Source</th>
+                                    <th>Status</th>
+                                    <th>Agent</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leadsTableBody">
+                                <tr><td colspan="7" class="empty-state"><div class="icon">🎯</div><h3>Loading...</h3></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ═══ Customer Modal ═══ -->
+    <div class="modal-overlay" id="customerModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="customerModalTitle">Add Customer</h3>
+                <button class="modal-close" onclick="closeModal('customerModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="customerForm" onsubmit="return saveCustomer(event)">
+                    <input type="hidden" id="customerId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">First Name *</label>
+                            <input type="text" id="firstName" required placeholder="John">
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name *</label>
+                            <input type="text" id="lastName" required placeholder="Doe">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="customerEmail">Email *</label>
+                        <input type="email" id="customerEmail" required placeholder="john@example.com">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="phoneNumber">Phone Number</label>
+                            <input type="tel" id="phoneNumber" placeholder="+91 9876543210">
+                        </div>
+                        <div class="form-group">
+                            <label for="dateOfBirth">Date of Birth</label>
+                            <input type="date" id="dateOfBirth">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="accountStatus">Account Status</label>
+                        <select id="accountStatus">
+                            <option value="ACTIVE">Active</option>
+                            <option value="INACTIVE">Inactive</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('customerModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="document.getElementById('customerForm').requestSubmit()">Save Customer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Policy Modal ═══ -->
+    <div class="modal-overlay" id="policyModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="policyModalTitle">Add Policy</h3>
+                <button class="modal-close" onclick="closeModal('policyModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="policyForm" onsubmit="return savePolicy(event)">
+                    <input type="hidden" id="policyId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="policyNumber">Policy Number *</label>
+                            <input type="text" id="policyNumber" required placeholder="POL-001">
+                        </div>
+                        <div class="form-group">
+                            <label for="policyName">Policy Name *</label>
+                            <input type="text" id="policyName" required placeholder="Term Life Insurance">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="policyType">Policy Type</label>
+                            <select id="policyType">
+                                <option value="LIFE">Life</option>
+                                <option value="HEALTH">Health</option>
+                                <option value="VEHICLE">Vehicle</option>
+                                <option value="PROPERTY">Property</option>
+                                <option value="TRAVEL">Travel</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="premiumAmount">Premium Amount (₹)</label>
+                            <input type="number" id="premiumAmount" step="0.01" placeholder="25000.00">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="coverageTerm">Coverage Term (months)</label>
+                            <input type="number" id="coverageTerm" placeholder="12">
+                        </div>
+                        <div class="form-group">
+                            <label for="effectiveStartDate">Start Date</label>
+                            <input type="date" id="effectiveStartDate">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="policyCustomerId">Associated Customer *</label>
+                        <select id="policyCustomerId" required>
+                            <option value="">Select a customer...</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('policyModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="document.getElementById('policyForm').requestSubmit()">Save Policy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Lead Modal ═══ -->
+    <div class="modal-overlay" id="leadModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="leadModalTitle">Add Lead</h3>
+                <button class="modal-close" onclick="closeModal('leadModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="leadForm" onsubmit="return saveLead(event)">
+                    <input type="hidden" id="leadId">
+                    <div class="form-group">
+                        <label for="prospectName">Prospect Name *</label>
+                        <input type="text" id="prospectName" required placeholder="Jane Smith">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="contactInfo">Contact Info</label>
+                            <input type="text" id="contactInfo" placeholder="Phone or email">
+                        </div>
+                        <div class="form-group">
+                            <label for="referralSource">Referral Source</label>
+                            <input type="text" id="referralSource" placeholder="Website, Agent, etc.">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="leadStatus">Lead Status</label>
+                            <select id="leadStatus">
+                                <option value="NEW">New</option>
+                                <option value="CONTACTED">Contacted</option>
+                                <option value="QUALIFIED">Qualified</option>
+                                <option value="CONVERTED">Converted</option>
+                                <option value="LOST">Lost</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="assignedAgent">Assigned Agent</label>
+                            <input type="text" id="assignedAgent" placeholder="Agent name">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('leadModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="document.getElementById('leadForm').requestSubmit()">Save Lead</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Toast Container ═══ -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ═══ Scripts ═══ -->
+    <script src="js/app.js"></script>
+    <script src="js/customers.js"></script>
+    <script src="js/policies.js"></script>
+    <script src="js/leads.js"></script>
+</body>
+</html>

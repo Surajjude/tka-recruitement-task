@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sawai Associates Insurance Management System - Secure Login Portal">
+    <title>Login | Sawai Associates</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .tab-bar {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+        .tab-bar button {
+            flex: 1;
+            padding: 10px;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+        .tab-bar button.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+        .tab-bar button:hover {
+            color: var(--text-primary);
+        }
+        .auth-form { display: none; }
+        .auth-form.active { display: block; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="logo">
+                <h1>Sawai Associates</h1>
+                <p>Insurance Management</p>
+            </div>
+
+            <!-- Tab Bar -->
+            <div class="tab-bar">
+                <button id="loginTab" class="active" onclick="switchTab('login')">Sign In</button>
+                <button id="registerTab" onclick="switchTab('register')">Register</button>
+            </div>
+
+            <div id="authAlert" class="alert alert-error"></div>
+            <div id="authSuccess" class="alert alert-success"></div>
+
+            <!-- Login Form -->
+            <div id="loginFormContainer" class="auth-form active">
+                <form id="loginForm" onsubmit="return handleLogin(event)">
+                    <div class="form-group">
+                        <label for="loginUsername">Username</label>
+                        <input type="text" id="loginUsername" placeholder="Enter your username" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter your password" required autocomplete="current-password">
+                    </div>
+                    <button type="submit" id="loginBtn" class="btn btn-primary btn-full">
+                        <span id="loginBtnText">Sign In</span>
+                        <span id="loginSpinner" class="spinner" style="display:none;"></span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Register Form -->
+            <div id="registerFormContainer" class="auth-form">
+                <form id="registerForm" onsubmit="return handleRegister(event)">
+                    <div class="form-group">
+                        <label for="regUsername">Username</label>
+                        <input type="text" id="regUsername" placeholder="Choose a username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">Password</label>
+                        <input type="password" id="regPassword" placeholder="Choose a password" required>
+                    </div>
+                    <button type="submit" id="regBtn" class="btn btn-primary btn-full">
+                        <span id="regBtnText">Create Account</span>
+                        <span id="regSpinner" class="spinner" style="display:none;"></span>
+                    </button>
+                </form>
+            </div>
+
+            
+        </div>
+    </div>
+
+    <script>
+        // Redirect to dashboard if already logged in
+        (function() {
+            const token = localStorage.getItem('authToken');
+            if (token) {
+                window.location.href = 'dashboard.html';
+            }
+        })();
+
+        function switchTab(tab) {
+            document.getElementById('authAlert').classList.remove('show');
+            document.getElementById('authSuccess').classList.remove('show');
+
+            document.getElementById('loginTab').classList.toggle('active', tab === 'login');
+            document.getElementById('registerTab').classList.toggle('active', tab === 'register');
+            document.getElementById('loginFormContainer').classList.toggle('active', tab === 'login');
+            document.getElementById('registerFormContainer').classList.toggle('active', tab === 'register');
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('authAlert');
+            el.textContent = msg;
+            el.className = 'alert alert-error show';
+            document.getElementById('authSuccess').classList.remove('show');
+        }
+
+        function showSuccess(msg) {
+            const el = document.getElementById('authSuccess');
+            el.textContent = msg;
+            el.className = 'alert alert-success show';
+            document.getElementById('authAlert').classList.remove('show');
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginBtn');
+            const btnText = document.getElementById('loginBtnText');
+            const spinner = document.getElementById('loginSpinner');
+
+            btn.disabled = true;
+            btnText.textContent = 'Signing in...';
+            spinner.style.display = 'inline-block';
+            document.getElementById('authAlert').classList.remove('show');
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+
+                if (response.ok && data.token) {
+                    localStorage.setItem('authToken', data.token);
+                    localStorage.setItem('userRole', data.role);
+                    localStorage.setItem('username', data.username);
+                    window.location.href = 'dashboard.html';
+                } else {
+                    showError(data.message || 'Invalid credentials');
+                }
+            } catch (error) {
+                showError('Connection error. Is the server running?');
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = 'Sign In';
+                spinner.style.display = 'none';
+            }
+        }
+
+        async function handleRegister(event) {
+            event.preventDefault();
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const role = 'AGENT';
+            const btn = document.getElementById('regBtn');
+            const btnText = document.getElementById('regBtnText');
+            const spinner = document.getElementById('regSpinner');
+
+            btn.disabled = true;
+            btnText.textContent = 'Creating...';
+            spinner.style.display = 'inline-block';
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, role })
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    showSuccess(data.message || 'Account created! You can now sign in.');
+                    document.getElementById('registerForm').reset();
+                    // Auto-switch to login tab after 1.5s
+                    setTimeout(() => switchTab('login'), 1500);
+                } else {
+                    showError(data.message || 'Registration failed');
+                }
+            } catch (error) {
+                showError('Connection error. Is the server running?');
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = 'Create Account';
+                spinner.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
